@@ -47,7 +47,7 @@ Response:
   "language": "en",
   "languageName": "English",
   "isAuto": false,
-  "availableLanguages": [
+  "languages": [
     { "code": "en", "name": "English", "isAuto": false },
     { "code": "ko", "name": "Korean", "isAuto": false },
     { "code": "en", "name": "en (auto)", "isAuto": true }
@@ -490,7 +490,7 @@ async def get_subtitle(
             "language": lang,
             "languageName": lang_name,
             "isAuto": is_auto,
-            "availableLanguages": get_available_languages(subtitles, auto_captions),
+            "languages": get_available_languages(subtitles, auto_captions),
             "cues": cues
         }
 
@@ -639,7 +639,7 @@ const data = await res.json();
 
 // data.cues - 자막 데이터
 // data.language - 선택된 언어
-// data.availableLanguages - 다른 언어 목록
+// data.languages - 다른 언어 목록
 ```
 
 ### 방법 2: Vercel Proxy 사용 (권장)
@@ -686,7 +686,7 @@ const data = await res.json();
 console.log(data.title); // 영상 제목
 console.log(data.language); // 선택된 언어 (예: "en")
 console.log(data.cues); // 자막 데이터
-console.log(data.availableLanguages); // 다른 언어 목록
+console.log(data.languages); // 다른 언어 목록
 ```
 
 ---

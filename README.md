@@ -65,9 +65,7 @@ curl -H "X-API-Key: test-key-12345" \
   "language": "en",
   "languageName": "English",
   "isAuto": false,
-  "availableLanguages": [
-    { "code": "en", "name": "English", "isAuto": false }
-  ],
+  "languages": [{ "code": "en", "name": "English", "isAuto": false }],
   "cues": [
     {
       "id": "dQw4w9WgXcQ-1",

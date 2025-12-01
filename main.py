@@ -14,6 +14,10 @@ from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from slowapi import Limiter, _rate_limit_exceeded_handler
 from slowapi.util import get_remote_address
 from slowapi.errors import RateLimitExceeded
+from dotenv import load_dotenv
+
+# .env 파일 로드 (로컬 개발용, Railway에서는 무시됨)
+load_dotenv()
 
 # ============================================================
 # 설정
@@ -22,7 +26,7 @@ from slowapi.errors import RateLimitExceeded
 API_KEY = os.environ.get("API_KEY", "dev-api-key-change-me")
 CORS_ORIGINS = os.environ.get(
     "CORS_ORIGINS",
-    "https://ytsub.org,http://localhost:3000"
+    "https://ytsub.org,http://localhost:4000"
 ).split(",")
 ALLOWED_HOSTS = os.environ.get(
     "ALLOWED_HOSTS",
@@ -36,6 +40,15 @@ logging.basicConfig(
     format='%(asctime)s - %(levelname)s - %(message)s'
 )
 logger = logging.getLogger(__name__)
+
+# 설정 값 로깅
+logger.info("=" * 50)
+logger.info("Server Configuration:")
+logger.info(f"API_KEY: {API_KEY[:4]}{'*' * (len(API_KEY) - 4)}")
+logger.info(f"CORS_ORIGINS: {CORS_ORIGINS}")
+logger.info(f"ALLOWED_HOSTS: {ALLOWED_HOSTS}")
+logger.info(f"REQUEST_TIMEOUT: {REQUEST_TIMEOUT}s")
+logger.info("=" * 50)
 
 # Rate Limiter
 limiter = Limiter(key_func=get_remote_address)
@@ -158,8 +171,8 @@ def select_default_language(info: dict, subtitles: dict, auto_captions: dict) ->
     return (None, None, False)
 
 
-def get_available_languages(subtitles: dict, auto_captions: dict) -> list:
-    """사용 가능한 언어 목록 반환"""
+def get_available_languages(subtitles: dict, auto_captions: dict, video_language: str = None) -> list:
+    """사용 가능한 언어 목록 반환 (수동 자막 + 원본 언어 자동 자막만)"""
     languages = []
 
     # 수동 자막
@@ -173,12 +186,12 @@ def get_available_languages(subtitles: dict, auto_captions: dict) -> list:
             "isAuto": False
         })
 
-    # 자동 자막 (수동에 없는 것만)
-    for code in auto_captions.keys():
-        if code not in subtitles:
+    # 자동 자막: 영상 원본 언어만 포함
+    if video_language and video_language in auto_captions:
+        if video_language not in subtitles:  # 수동 자막이 없는 경우에만
             languages.append({
-                "code": code,
-                "name": f"{code} (auto)",
+                "code": video_language,
+                "name": f"{video_language} (auto)",
                 "isAuto": True
             })
 
@@ -320,7 +333,6 @@ async def get_subtitle(
             duration_ms = event.get('dDurationMs', 0)
 
             cues.append({
-                "id": f"{video_id}-{index}",
                 "index": index,
                 "startTime": start_ms,
                 "endTime": start_ms + duration_ms,
@@ -333,11 +345,7 @@ async def get_subtitle(
             "title": info.get('title'),
             "duration": info.get('duration'),
             "thumbnail": info.get('thumbnail'),
-            "language": lang,
-            "languageName": lang_name,
-            "isAuto": is_auto,
-            "availableLanguages": get_available_languages(subtitles, auto_captions),
-            "cues": cues
+            "subtitles": cues
         }
 
     except HTTPException:

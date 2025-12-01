@@ -60,7 +60,7 @@ export interface SubtitleResponse {
   language: string;
   languageName: string;
   isAuto: boolean;
-  availableLanguages: AvailableLanguage[];
+  languages: AvailableLanguage[];
   cues: SubtitleCue[];
 }
 
@@ -74,12 +74,12 @@ export interface SubtitleError {
 `src/lib/axios.ts`:
 
 ```typescript
-import axios from 'axios';
+import axios from "axios";
 
 export const ytsubApi = axios.create({
   baseURL: process.env.REACT_APP_YTSUB_API_URL,
   headers: {
-    'X-API-Key': process.env.REACT_APP_YTSUB_API_KEY || '',
+    "X-API-Key": process.env.REACT_APP_YTSUB_API_KEY || "",
   },
   timeout: 30000, // 30초
 });
@@ -94,7 +94,7 @@ ytsubApi.interceptors.response.use(
       throw new Error(detail);
     } else if (error.request) {
       // 요청은 보냈지만 응답이 없는 경우
-      throw new Error('네트워크 연결을 확인해주세요.');
+      throw new Error("네트워크 연결을 확인해주세요.");
     } else {
       throw new Error(error.message);
     }
@@ -107,8 +107,8 @@ ytsubApi.interceptors.response.use(
 `src/App.tsx` 또는 `src/index.tsx`:
 
 ```typescript
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -136,12 +136,12 @@ function App() {
 `src/services/subtitle.service.ts`:
 
 ```typescript
-import { ytsubApi } from '@/lib/axios';
-import type { SubtitleResponse } from '@/types/ytsub';
+import { ytsubApi } from "@/lib/axios";
+import type { SubtitleResponse } from "@/types/ytsub";
 
 export const subtitleService = {
   getSubtitle: async (videoId: string): Promise<SubtitleResponse> => {
-    const { data } = await ytsubApi.get<SubtitleResponse>('/api/subtitle', {
+    const { data } = await ytsubApi.get<SubtitleResponse>("/api/subtitle", {
       params: { v: videoId },
     });
     return data;
@@ -154,21 +154,21 @@ export const subtitleService = {
 `src/hooks/useSubtitle.ts`:
 
 ```typescript
-import { useQuery, UseQueryOptions } from '@tanstack/react-query';
-import { subtitleService } from '@/services/subtitle.service';
-import type { SubtitleResponse } from '@/types/ytsub';
+import { useQuery, UseQueryOptions } from "@tanstack/react-query";
+import { subtitleService } from "@/services/subtitle.service";
+import type { SubtitleResponse } from "@/types/ytsub";
 
 export function useSubtitle(
   videoId: string | null,
   options?: Omit<
     UseQueryOptions<SubtitleResponse, Error>,
-    'queryKey' | 'queryFn'
+    "queryKey" | "queryFn"
   >
 ) {
   return useQuery<SubtitleResponse, Error>({
-    queryKey: ['subtitle', videoId],
+    queryKey: ["subtitle", videoId],
     queryFn: () => {
-      if (!videoId) throw new Error('Video ID is required');
+      if (!videoId) throw new Error("Video ID is required");
       return subtitleService.getSubtitle(videoId);
     },
     enabled: !!videoId,
@@ -182,11 +182,11 @@ export function useSubtitle(
 `src/components/SubtitleViewer.tsx`:
 
 ```typescript
-import { useState } from 'react';
-import { useSubtitle } from '@/hooks/useSubtitle';
+import { useState } from "react";
+import { useSubtitle } from "@/hooks/useSubtitle";
 
 export default function SubtitleViewer() {
-  const [videoId, setVideoId] = useState('');
+  const [videoId, setVideoId] = useState("");
   const [searchVideoId, setSearchVideoId] = useState<string | null>(null);
 
   const { data, isLoading, error, refetch } = useSubtitle(searchVideoId);
@@ -205,7 +205,7 @@ export default function SubtitleViewer() {
             type="text"
             value={videoId}
             onChange={(e) => setVideoId(e.target.value)}
-            onKeyPress={(e) => e.key === 'Enter' && handleSearch()}
+            onKeyPress={(e) => e.key === "Enter" && handleSearch()}
             placeholder="YouTube Video ID (예: dQw4w9WgXcQ)"
             className="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
           />
@@ -214,7 +214,7 @@ export default function SubtitleViewer() {
             disabled={isLoading}
             className="px-6 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            {isLoading ? '로딩 중...' : '자막 가져오기'}
+            {isLoading ? "로딩 중..." : "자막 가져오기"}
           </button>
         </div>
       </div>
@@ -233,11 +233,11 @@ export default function SubtitleViewer() {
             <div className="flex items-center gap-4 text-gray-600">
               <span>
                 언어: {data.languageName}
-                {data.isAuto && ' (자동생성)'}
+                {data.isAuto && " (자동생성)"}
               </span>
               <span>
                 길이: {Math.floor(data.duration / 60)}:
-                {(data.duration % 60).toString().padStart(2, '0')}
+                {(data.duration % 60).toString().padStart(2, "0")}
               </span>
               <span>자막 수: {data.cues.length}개</span>
             </div>
@@ -267,7 +267,7 @@ function formatTime(ms: number): string {
   const seconds = Math.floor(ms / 1000);
   const minutes = Math.floor(seconds / 60);
   const remainingSeconds = seconds % 60;
-  return `${minutes}:${remainingSeconds.toString().padStart(2, '0')}`;
+  return `${minutes}:${remainingSeconds.toString().padStart(2, "0")}`;
 }
 ```
 
@@ -280,7 +280,7 @@ function formatTime(ms: number): string {
 `src/utils/subtitle.utils.ts`:
 
 ```typescript
-import type { SubtitleCue } from '@/types/ytsub';
+import type { SubtitleCue } from "@/types/ytsub";
 
 export class SubtitleUtils {
   // 시간 포맷팅
@@ -290,31 +290,41 @@ export class SubtitleUtils {
     const hours = Math.floor(minutes / 60);
 
     if (hours > 0) {
-      return `${hours}:${(minutes % 60).toString().padStart(2, '0')}:${(seconds % 60).toString().padStart(2, '0')}`;
+      return `${hours}:${(minutes % 60).toString().padStart(2, "0")}:${(
+        seconds % 60
+      )
+        .toString()
+        .padStart(2, "0")}`;
     }
-    return `${minutes}:${(seconds % 60).toString().padStart(2, '0')}`;
+    return `${minutes}:${(seconds % 60).toString().padStart(2, "0")}`;
   }
 
   // 특정 시간대의 자막 찾기
-  static findCueAtTime(cues: SubtitleCue[], timeMs: number): SubtitleCue | null {
-    return cues.find(cue =>
-      timeMs >= cue.startTime && timeMs <= cue.endTime
-    ) || null;
+  static findCueAtTime(
+    cues: SubtitleCue[],
+    timeMs: number
+  ): SubtitleCue | null {
+    return (
+      cues.find((cue) => timeMs >= cue.startTime && timeMs <= cue.endTime) ||
+      null
+    );
   }
 
   // SRT 형식으로 변환
   static toSRT(cues: SubtitleCue[]): string {
-    return cues.map(cue => {
-      const start = this.formatSRTTime(cue.startTime);
-      const end = this.formatSRTTime(cue.endTime);
-      return `${cue.index}\n${start} --> ${end}\n${cue.text}\n`;
-    }).join('\n');
+    return cues
+      .map((cue) => {
+        const start = this.formatSRTTime(cue.startTime);
+        const end = this.formatSRTTime(cue.endTime);
+        return `${cue.index}\n${start} --> ${end}\n${cue.text}\n`;
+      })
+      .join("\n");
   }
 
   // VTT 형식으로 변환
   static toVTT(cues: SubtitleCue[]): string {
-    let vtt = 'WEBVTT\n\n';
-    cues.forEach(cue => {
+    let vtt = "WEBVTT\n\n";
+    cues.forEach((cue) => {
       const start = this.formatVTTTime(cue.startTime);
       const end = this.formatVTTTime(cue.endTime);
       vtt += `${start} --> ${end}\n${cue.text}\n\n`;
@@ -328,7 +338,11 @@ export class SubtitleUtils {
     const hours = Math.floor(minutes / 60);
     const milliseconds = ms % 1000;
 
-    return `${hours.toString().padStart(2, '0')}:${(minutes % 60).toString().padStart(2, '0')}:${(seconds % 60).toString().padStart(2, '0')},${milliseconds.toString().padStart(3, '0')}`;
+    return `${hours.toString().padStart(2, "0")}:${(minutes % 60)
+      .toString()
+      .padStart(2, "0")}:${(seconds % 60)
+      .toString()
+      .padStart(2, "0")},${milliseconds.toString().padStart(3, "0")}`;
   }
 
   private static formatVTTTime(ms: number): string {
@@ -337,7 +351,11 @@ export class SubtitleUtils {
     const hours = Math.floor(minutes / 60);
     const milliseconds = ms % 1000;
 
-    return `${hours.toString().padStart(2, '0')}:${(minutes % 60).toString().padStart(2, '0')}:${(seconds % 60).toString().padStart(2, '0')}.${milliseconds.toString().padStart(3, '0')}`;
+    return `${hours.toString().padStart(2, "0")}:${(minutes % 60)
+      .toString()
+      .padStart(2, "0")}:${(seconds % 60)
+      .toString()
+      .padStart(2, "0")}.${milliseconds.toString().padStart(3, "0")}`;
   }
 }
 ```
@@ -349,8 +367,8 @@ export class SubtitleUtils {
 ### Axios 에러 처리
 
 ```typescript
-import { AxiosError } from 'axios';
-import type { SubtitleError } from '@/types/ytsub';
+import { AxiosError } from "axios";
+import type { SubtitleError } from "@/types/ytsub";
 
 export function handleSubtitleError(error: unknown): string {
   if (error instanceof AxiosError) {
@@ -358,17 +376,19 @@ export function handleSubtitleError(error: unknown): string {
 
     switch (error.response?.status) {
       case 400:
-        return '잘못된 YouTube URL 또는 ID입니다.';
+        return "잘못된 YouTube URL 또는 ID입니다.";
       case 401:
-        return 'API 인증에 실패했습니다. API Key를 확인해주세요.';
+        return "API 인증에 실패했습니다. API Key를 확인해주세요.";
       case 404:
-        return subtitleError?.detail || '영상을 찾을 수 없거나 자막이 없습니다.';
+        return (
+          subtitleError?.detail || "영상을 찾을 수 없거나 자막이 없습니다."
+        );
       case 429:
-        return '요청 횟수 제한을 초과했습니다. 잠시 후 다시 시도해주세요.';
+        return "요청 횟수 제한을 초과했습니다. 잠시 후 다시 시도해주세요.";
       case 504:
-        return '요청 시간이 초과되었습니다. 다시 시도해주세요.';
+        return "요청 시간이 초과되었습니다. 다시 시도해주세요.";
       default:
-        return subtitleError?.detail || '알 수 없는 오류가 발생했습니다.';
+        return subtitleError?.detail || "알 수 없는 오류가 발생했습니다.";
     }
   }
 
@@ -376,15 +396,15 @@ export function handleSubtitleError(error: unknown): string {
     return error.message;
   }
 
-  return '알 수 없는 오류가 발생했습니다.';
+  return "알 수 없는 오류가 발생했습니다.";
 }
 ```
 
 ### React Query 에러 처리 예제
 
 ```typescript
-import { useSubtitle } from '@/hooks/useSubtitle';
-import { handleSubtitleError } from '@/utils/error-handler';
+import { useSubtitle } from "@/hooks/useSubtitle";
+import { handleSubtitleError } from "@/utils/error-handler";
 
 export function SubtitleComponent({ videoId }: { videoId: string }) {
   const { data, isLoading, error } = useSubtitle(videoId, {
@@ -424,7 +444,7 @@ export function SubtitleComponent({ videoId }: { videoId: string }) {
 
 ```javascript
 // server.js
-app.get('/api/subtitle', async (req, res) => {
+app.get("/api/subtitle", async (req, res) => {
   const { v } = req.query;
 
   try {
@@ -433,14 +453,14 @@ app.get('/api/subtitle', async (req, res) => {
       {
         params: { v },
         headers: {
-          'X-API-Key': process.env.YTSUB_API_KEY, // 서버에서만 사용
+          "X-API-Key": process.env.YTSUB_API_KEY, // 서버에서만 사용
         },
       }
     );
     res.json(response.data);
   } catch (error) {
     res.status(error.response?.status || 500).json({
-      error: error.response?.data?.detail || 'Internal server error',
+      error: error.response?.data?.detail || "Internal server error",
     });
   }
 });
@@ -451,7 +471,7 @@ app.get('/api/subtitle', async (req, res) => {
 ```typescript
 // src/lib/axios.ts
 export const ytsubApi = axios.create({
-  baseURL: '/api', // 자신의 백엔드 호출
+  baseURL: "/api", // 자신의 백엔드 호출
   // X-API-Key 헤더 제거
 });
 ```
@@ -465,6 +485,7 @@ REACT_APP_YTSUB_API_KEY=your-secret-key
 ```
 
 `.gitignore`에 추가:
+
 ```
 .env
 .env.local
@@ -476,8 +497,8 @@ REACT_APP_YTSUB_API_KEY=your-secret-key
 API는 IP당 20회/분 제한이 있습니다. 클라이언트에서 debounce를 적용하세요:
 
 ```typescript
-import { useMemo } from 'react';
-import debounce from 'lodash/debounce';
+import { useMemo } from "react";
+import debounce from "lodash/debounce";
 
 const debouncedSearch = useMemo(
   () => debounce((videoId: string) => setSearchVideoId(videoId), 500),
@@ -500,10 +521,10 @@ const debouncedSearch = useMemo(
 ### 1. YouTube Player와 자막 동기화
 
 ```typescript
-import { useEffect, useState } from 'react';
-import YouTube from 'react-youtube';
-import { useSubtitle } from '@/hooks/useSubtitle';
-import type { SubtitleCue } from '@/types/ytsub';
+import { useEffect, useState } from "react";
+import YouTube from "react-youtube";
+import { useSubtitle } from "@/hooks/useSubtitle";
+import type { SubtitleCue } from "@/types/ytsub";
 
 export function VideoWithSubtitle({ videoId }: { videoId: string }) {
   const [player, setPlayer] = useState<any>(null);
@@ -540,21 +561,21 @@ export function VideoWithSubtitle({ videoId }: { videoId: string }) {
 ### 2. 자막 다운로드
 
 ```typescript
-import { SubtitleUtils } from '@/utils/subtitle.utils';
-import type { SubtitleResponse } from '@/types/ytsub';
+import { SubtitleUtils } from "@/utils/subtitle.utils";
+import type { SubtitleResponse } from "@/types/ytsub";
 
 export function downloadSubtitle(
   subtitle: SubtitleResponse,
-  format: 'srt' | 'vtt' = 'srt'
+  format: "srt" | "vtt" = "srt"
 ) {
   const content =
-    format === 'srt'
+    format === "srt"
       ? SubtitleUtils.toSRT(subtitle.cues)
       : SubtitleUtils.toVTT(subtitle.cues);
 
-  const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+  const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
   const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
+  const a = document.createElement("a");
   a.href = url;
   a.download = `${subtitle.videoId}-${subtitle.language}.${format}`;
   document.body.appendChild(a);
@@ -567,10 +588,10 @@ export function downloadSubtitle(
 function DownloadButton({ subtitle }: { subtitle: SubtitleResponse }) {
   return (
     <div className="flex gap-2">
-      <button onClick={() => downloadSubtitle(subtitle, 'srt')}>
+      <button onClick={() => downloadSubtitle(subtitle, "srt")}>
         SRT 다운로드
       </button>
-      <button onClick={() => downloadSubtitle(subtitle, 'vtt')}>
+      <button onClick={() => downloadSubtitle(subtitle, "vtt")}>
         VTT 다운로드
       </button>
     </div>
@@ -581,13 +602,13 @@ function DownloadButton({ subtitle }: { subtitle: SubtitleResponse }) {
 ### 3. 검색 기록 관리 (localStorage)
 
 ```typescript
-import { useEffect, useState } from 'react';
+import { useEffect, useState } from "react";
 
 export function useSearchHistory() {
   const [history, setHistory] = useState<string[]>([]);
 
   useEffect(() => {
-    const saved = localStorage.getItem('subtitle-search-history');
+    const saved = localStorage.getItem("subtitle-search-history");
     if (saved) {
       setHistory(JSON.parse(saved));
     }
@@ -599,12 +620,12 @@ export function useSearchHistory() {
       ...history.filter((id) => id !== videoId),
     ].slice(0, 10);
     setHistory(newHistory);
-    localStorage.setItem('subtitle-search-history', JSON.stringify(newHistory));
+    localStorage.setItem("subtitle-search-history", JSON.stringify(newHistory));
   };
 
   const clearHistory = () => {
     setHistory([]);
-    localStorage.removeItem('subtitle-search-history');
+    localStorage.removeItem("subtitle-search-history");
   };
 
   return { history, addToHistory, clearHistory };
